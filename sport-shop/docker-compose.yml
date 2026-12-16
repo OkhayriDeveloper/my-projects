@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: sport-shop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sportshop
+      POSTGRES_PASSWORD: sportshop_password
+      POSTGRES_DB: sport_shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - sport_shop_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  sport_shop_postgres_data:

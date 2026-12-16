@@ -1,0 +1,142 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// حساب مدیر
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// پروژه‌ها
+model Project {
+  id             Int      @id @default(autoincrement())
+  titleFa        String
+  titleEn        String
+  slug           String   @unique
+  category       String
+  descriptionFa  String
+  descriptionEn  String
+
+  // اطلاعات تکمیلی پروژه
+  technologies   String   @default("")
+  featuresFa     String?
+  featuresEn     String?
+
+  imageUrl       String?
+  demoUrl        String?
+  githubUrl      String?
+  featured       Boolean  @default(false)
+  isPublished    Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// مهارت‌ها
+model Skill {
+  id            Int      @id @default(autoincrement())
+  name          String
+  category      String
+  level         Int      @default(0)
+  icon          String?
+  descriptionFa String?
+  descriptionEn String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// مقالات وبلاگ
+model BlogPost {
+  id          Int       @id @default(autoincrement())
+  titleFa     String
+  titleEn     String
+  slug        String    @unique
+  excerptFa   String
+  excerptEn   String
+  contentFa   String
+  contentEn   String
+  coverImage  String?
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// پیام‌های تماس
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// اطلاعات شخصی سایت
+
+
+model SiteProfile {
+  id        Int      @id @default(1)
+  nameFa    String
+  nameEn    String
+  titleFa   String
+  titleEn   String
+  bioFa     String
+  bioEn     String
+  email     String?
+  phone     String?
+  location  String?
+  github    String?
+  linkedin  String?
+  instagram String?
+    aboutLabelFa  String @default("مسیر من در دنیای فناوری")
+  aboutLabelEn  String @default("MY JOURNEY")
+
+  aboutItem1Fa  String @default("طراحی وب مدرن")
+  aboutItem1En  String @default("Modern Web Design")
+
+  aboutItem2Fa  String @default("توسعه نرم‌افزار")
+  aboutItem2En  String @default("Software Development")
+
+  aboutItem3Fa  String @default("یادگیری مستمر")
+  aboutItem3En  String @default("Continuous Learning")
+
+  aboutTaglineFa String @default("طراحی · توسعه · خلاقیت")
+  aboutTaglineEn String @default("DESIGN · DEVELOP · CREATE")
+
+  aboutButtonFa String @default("بیشتر بخوانید")
+  aboutButtonEn String @default("Read More")
+
+  moreAboutTitleFa   String @default("درباره من")
+  moreAboutTitleEn   String @default("About Me")
+
+  moreAboutIntroFa   String @default("")
+  moreAboutIntroEn   String @default("")
+
+  moreAboutContentFa String @default("")
+  moreAboutContentEn String @default("")
+  
+  updatedAt DateTime @updatedAt
+}
+model AboutItem {
+  id        Int      @id @default(autoincrement())
+  titleFa   String
+  titleEn   String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

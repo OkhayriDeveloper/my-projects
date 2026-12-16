@@ -1,0 +1,174 @@
+/* ریست عمومی و فونت */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+/* استایل باکس لوگو در صفحه ورود */
+.auth-logo-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    min-height: 50px;
+}
+
+.auth-logo {
+    max-height: 60px;
+    width: auto;
+    display: block;
+}
+
+body {
+    background-color: #f1f3f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* باکس اصلی محتوای فرم */
+.auth-container {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    padding: 30px;
+}
+
+/* بخش دکمه‌های سوئیچ بالای فرم */
+.auth-toggle {
+    display: flex;
+    background-color: #f8f9fa;
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.auth-toggle button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #718096;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.auth-toggle button.active {
+    background-color: #ffffff;
+    color: #ff4d4d;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ساختار پیش‌فرض فرم‌ها (مخفی بودن) */
+.auth-form {
+    display: none;
+}
+
+/* نمایش فرم فعال */
+.auth-form.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+}
+
+/* انیمیشن باز شدن فرم */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-form h2 {
+    font-size: 1.6rem;
+    color: #2b2d42;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    font-size: 0.85rem;
+    color: #a0aec0;
+    margin-bottom: 25px;
+}
+
+/* فیلدهای ورودی */
+.input-group {
+    margin-bottom: 20px;
+    text-align: right;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.9rem;
+    color: #4a5568;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    outline: none;
+    font-size: 0.95rem;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+    text-align: right;
+}
+
+.input-group input:focus {
+    border-color: #ff4d4d;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.1);
+}
+
+/* بخش گزینه‌های فرم ورود (مرا به خاطر بسپار و...) */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 25px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #4a5568;
+    cursor: pointer;
+}
+
+.forgot-pass {
+    color: #ff4d4d;
+    text-decoration: none;
+}
+
+.forgot-pass:hover {
+    text-decoration: underline;
+}
+
+/* دکمه اصلی فرم */
+.auth-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #2b2d42;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.auth-btn:hover {
+    background-color: #ff4d4d; /* تغییر رنگ به قرمز در هنگام هاور */
+}

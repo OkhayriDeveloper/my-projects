@@ -1,0 +1,43 @@
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+coverage/
+
+# SQLite databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+# Temporary and backup files
+**/*.backup.ts
+backend/notepad
+backend/check-language.ts
+backend/src/test-db.ts
+frontend/src.zip
+
+# macOS metadata
+**/__MACOSX/
