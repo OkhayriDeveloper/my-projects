@@ -1,24 +1,30 @@
-
 # Sajjad Okhayri | Personal Portfolio
 
-A modern, bilingual personal portfolio website built to showcase my skills, projects, experience, and articles.
+A modern, responsive, bilingual personal portfolio website built to showcase my skills, projects, and articles.
+
+## Live Demo
+
+**[View Portfolio Website](https://okhayrideveloper.github.io/sajjad-portfolio/)**
 
 ## About The Project
 
-Sajjad Portfolio is a full-stack personal portfolio website featuring a responsive design, Persian and English language support, and an admin dashboard for managing website content.
+Sajjad Portfolio is a full-stack personal portfolio website designed to introduce my professional profile and showcase my web development projects.
+
+The website supports Persian and English languages and includes an admin dashboard for managing website content.
 
 ## Features
 
-- Bilingual support (Persian and English)
-- Responsive design
+- Persian and English language support
+- Responsive design for desktop, tablet, and mobile
 - Modern dark theme with gold accents
+- Personal profile section
+- About section management
+- Skills showcase and management
 - Projects showcase
-- Skills management
-- Blog and articles
+- Blog and articles management
 - Contact form
 - Admin dashboard
-- Profile management
-- About section management
+- Profile and website content management
 
 ## Technologies Used
 
@@ -66,8 +72,8 @@ sajjad-portfolio/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/OkhayriDeveloper/sajjad-portfolio.git
-cd sajjad-portfolio
+git clone https://github.com/OkhayriDeveloper/my-projects.git
+cd my-projects/sajjad-portfolio
 ```
 
 ### 2. Setup Frontend
@@ -77,7 +83,7 @@ cd frontend
 npm install
 ```
 
-Create a `.env` file based on `.env.example` and configure the API URL.
+Create a `.env` file based on `.env.example` and configure the API URL:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -115,16 +121,19 @@ npm run dev
 
 ## Local Development URLs
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000/api
-- Health Check: http://localhost:5000/api/health
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:5000/api |
+| Health Check | http://localhost:5000/api/health |
 
 ## Developer
 
 **Sajjad Okhayri**
 
 - GitHub: [@OkhayriDeveloper](https://github.com/OkhayriDeveloper)
+- Repository: [My Projects](https://github.com/OkhayriDeveloper/my-projects)
 
 ## License
 
-This project is currently available for viewing and learning purposes. A formal license has not yet been added.
+This project is available for viewing and learning purposes. A formal license has not yet been added.
