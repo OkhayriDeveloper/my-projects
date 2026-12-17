@@ -11,8 +11,6 @@ on:
       - "family-household-store/**"
       - "Skycast/**"
       - ".github/workflows/deploy-random-content.yml"
-      
-      
 
   workflow_dispatch:
 
@@ -40,17 +38,23 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Build Skycast
+        run: |
+          cd Skycast
+          npm ci
+          npm run build
+
       - name: Prepare website
         run: |
           mkdir -p site/random-content
           mkdir -p site/filmnet
           mkdir -p site/family-household-store
           mkdir -p site/Skycast
+
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
           cp -R family-household-store/. site/family-household-store/
           cp -R Skycast/dist/. site/Skycast/
-
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
