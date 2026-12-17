@@ -10,6 +10,7 @@ on:
       - "filmnet/**"
       - "family-household-store/**"
       - "Skycast/**"
+      - "sajjad-portfolio/frontend/**"
       - ".github/workflows/deploy-random-content.yml"
 
   workflow_dispatch:
@@ -44,17 +45,25 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build Sajjad Portfolio
+        run: |
+          cd sajjad-portfolio/frontend
+          npm ci
+          npm run build
+
       - name: Prepare website
         run: |
           mkdir -p site/random-content
           mkdir -p site/filmnet
           mkdir -p site/family-household-store
           mkdir -p site/Skycast
+          mkdir -p site/sajjad-portfolio
 
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
           cp -R family-household-store/. site/family-household-store/
           cp -R Skycast/dist/. site/Skycast/
+          cp -R sajjad-portfolio/frontend/dist/. site/sajjad-portfolio/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
