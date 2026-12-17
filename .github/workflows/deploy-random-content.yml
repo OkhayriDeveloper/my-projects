@@ -11,6 +11,7 @@ on:
       - "family-household-store/**"
       - "Skycast/**"
       - "sajjad-portfolio/frontend/**"
+      - "sports-equipment-store/**"
       - ".github/workflows/deploy-random-content.yml"
 
   workflow_dispatch:
@@ -58,12 +59,14 @@ jobs:
           mkdir -p site/family-household-store
           mkdir -p site/Skycast
           mkdir -p site/sajjad-portfolio
+          mkdir -p site/sports-equipment-store
 
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
           cp -R family-household-store/. site/family-household-store/
           cp -R Skycast/dist/. site/Skycast/
           cp -R sajjad-portfolio/frontend/dist/. site/sajjad-portfolio/
+          cp -R sports-equipment-store/. site/sports-equipment-store/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
