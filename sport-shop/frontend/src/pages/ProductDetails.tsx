@@ -21,6 +21,14 @@ interface Product {
   isNew: boolean;
   isBestSeller: boolean;
   isActive: boolean;
+  variants: {
+  id: number;
+  sku: string;
+  color: string;
+  colorHex?: string | null;
+  size: string;
+  stock: number;
+}[];
 }
 
 const API_URL = "http://localhost:5000/api";
@@ -43,6 +51,9 @@ function ProductDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariant, setSelectedVariant] =
+  useState<Product["variants"][number] | null>(null);
+  const [selectedColor, setSelectedColor] = useState("");
 
   useEffect(() => {
     async function fetchProduct() {
@@ -55,7 +66,17 @@ function ProductDetails() {
         );
 
         if (response.data?.success) {
-          setProduct(response.data.data);
+          const productData: Product = response.data.data;
+
+setProduct(productData);
+
+const availableVariant = productData.variants?.find(
+  (variant) => variant.stock > 0
+);
+
+setSelectedVariant(availableVariant ?? null);
+setSelectedColor(availableVariant?.color ?? "");
+setQuantity(1);
         } else {
           setError("محصول پیدا نشد.");
         }
@@ -73,33 +94,51 @@ function ProductDetails() {
   }, [id]);
 
   function increaseQuantity() {
-    setQuantity((current) => current + 1);
-  }
+  if (!selectedVariant) return;
 
+  setQuantity((current) =>
+    current < selectedVariant.stock
+      ? current + 1
+      : current
+  );
+}
   function decreaseQuantity() {
     setQuantity((current) =>
       current > 1 ? current - 1 : 1
     );
   }
 
-  function handleAddToCart() {
-    if (!product) return;
+ function handleAddToCart() {
+  if (!product) return;
 
-    for (let i = 0; i < quantity; i++) {
-      addToCart({
-        id: product.id,
-        name: product.name,
-        slug: product.slug,
-        price: product.price,
-        discountPrice: product.discountPrice,
-        image: getProductImage(product.slug),
-      });
-    }
-
-    alert(
-      `${quantity} عدد ${product.name} به سبد خرید اضافه شد.`
-    );
+  if (!selectedVariant) {
+    alert("این محصول در حال حاضر موجود نیست.");
+    return;
   }
+
+  if (quantity > selectedVariant.stock) {
+    alert(`حداکثر موجودی این محصول ${selectedVariant.stock} عدد است.`);
+    return;
+  }
+
+  for (let i = 0; i < quantity; i++) {
+    addToCart({
+      id: product.id,
+      variantId: selectedVariant.id,
+      name: product.name,
+      slug: product.slug,
+      sku: selectedVariant.sku,
+      color: selectedVariant.color,
+      size: selectedVariant.size,
+      price: product.price,
+      discountPrice: product.discountPrice,
+      image: getProductImage(product.slug),
+      stock: selectedVariant.stock,
+    });
+  }
+
+  alert(`${quantity} عدد ${product.name} به سبد خرید اضافه شد.`);
+}
 
   if (loading) {
     return (
@@ -293,8 +332,92 @@ function ProductDetails() {
                   {product.shortDescription}
                 </p>
               )}
+{/* Variant Selection */}
 
+<div className="mt-6 space-y-5">
+
+  {/* Color Selection */}
+
+  <div>
+    <h3 className="mb-3 font-bold">
+      انتخاب رنگ
+    </h3>
+
+    <div className="flex flex-wrap gap-2">
+      {[...new Set(
+        product.variants
+          .filter((variant) => variant.stock > 0)
+          .map((variant) => variant.color)
+      )].map((color) => (
+        <button
+          key={color}
+          onClick={() => {
+            const firstVariant = product.variants.find(
+              (variant) =>
+                variant.color === color &&
+                variant.stock > 0
+            );
+
+            setSelectedColor(color);
+            setSelectedVariant(firstVariant ?? null);
+            setQuantity(1);
+          }}
+          className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
+            selectedColor === color
+              ? "border-black bg-black text-white"
+              : "border-gray-200 hover:border-black"
+          }`}
+        >
+          {color}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {/* Size Selection */}
+
+  <div>
+    <h3 className="mb-3 font-bold">
+      انتخاب سایز
+    </h3>
+
+    <div className="flex flex-wrap gap-2">
+      {product.variants
+        .filter(
+          (variant) =>
+            variant.color === selectedColor &&
+            variant.stock > 0
+        )
+        .map((variant) => (
+          <button
+            key={variant.id}
+            onClick={() => {
+              setSelectedVariant(variant);
+              setQuantity(1);
+            }}
+            className={`min-w-12 rounded-xl border px-4 py-2 text-sm font-bold transition ${
+              selectedVariant?.id === variant.id
+                ? "border-black bg-black text-white"
+                : "border-gray-200 hover:border-black"
+            }`}
+          >
+            {variant.size}
+          </button>
+        ))}
+    </div>
+  </div>
+
+  {/* Stock */}
+
+  {selectedVariant && (
+    <p className="text-sm text-gray-500">
+      موجودی این تنوع: {selectedVariant.stock} عدد
+    </p>
+  )}
+
+</div>
               <div className="my-6 h-px bg-gray-100" />
+              
 
               {/* Price */}
               <div>

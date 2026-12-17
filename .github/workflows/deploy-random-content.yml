@@ -12,6 +12,7 @@ on:
       - "Skycast/**"
       - "sajjad-portfolio/frontend/**"
       - "sports-equipment-store/**"
+      - "sport-shop/frontend/**"
       - ".github/workflows/deploy-random-content.yml"
 
   workflow_dispatch:
@@ -52,6 +53,12 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build Sport Shop
+        run: |
+          cd sport-shop/frontend
+          npm ci
+          npm run build
+
       - name: Prepare website
         run: |
           mkdir -p site/random-content
@@ -60,6 +67,7 @@ jobs:
           mkdir -p site/Skycast
           mkdir -p site/sajjad-portfolio
           mkdir -p site/sports-equipment-store
+          mkdir -p site/sport-shop
 
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
@@ -67,6 +75,7 @@ jobs:
           cp -R Skycast/dist/. site/Skycast/
           cp -R sajjad-portfolio/frontend/dist/. site/sajjad-portfolio/
           cp -R sports-equipment-store/. site/sports-equipment-store/
+          cp -R sport-shop/frontend/dist/. site/sport-shop/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import {
   getProducts,
@@ -42,6 +42,7 @@ function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] =
@@ -140,16 +141,37 @@ function Home() {
     sort,
   ]);
 
-  function handleAddToCart(product: Product) {
-    addToCart({
-      id: product.id,
-      name: product.name,
-      slug: product.slug,
-      price: product.price,
-      discountPrice: product.discountPrice,
-      image: getProductImage(product),
-    });
+ function handleAddToCart(product: Product) {
+  const availableVariants = product.variants.filter(
+    (variant) => variant.stock > 0
+  );
+
+  if (availableVariants.length === 0) {
+    alert("این محصول در حال حاضر موجود نیست.");
+    return;
   }
+
+  if (availableVariants.length > 1) {
+    navigate(`/products/${product.id}`);
+    return;
+  }
+
+  const variant = availableVariants[0];
+
+  addToCart({
+    id: product.id,
+    variantId: variant.id,
+    name: product.name,
+    slug: product.slug,
+    sku: variant.sku,
+    color: variant.color,
+    size: variant.size,
+    price: product.price,
+    discountPrice: product.discountPrice,
+    image: getProductImage(product),
+    stock: variant.stock,
+  });
+}
 
   return (
     <div
