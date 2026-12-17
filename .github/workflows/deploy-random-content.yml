@@ -9,7 +9,9 @@ on:
       - "random-content/**"
       - "filmnet/**"
       - "family-household-store/**"
+      - "Skycast/**"
       - ".github/workflows/deploy-random-content.yml"
+      
       
 
   workflow_dispatch:
@@ -43,10 +45,12 @@ jobs:
           mkdir -p site/random-content
           mkdir -p site/filmnet
           mkdir -p site/family-household-store
+          mkdir -p site/Skycast
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
           cp -R family-household-store/. site/family-household-store/
-          
+          cp -R Skycast/dist/. site/Skycast/
+
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
