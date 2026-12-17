@@ -10,6 +10,7 @@ on:
       - "filmnet/**"
       - "family-household-store/**"
       - ".github/workflows/deploy-random-content.yml"
+      
 
   workflow_dispatch:
 
@@ -45,6 +46,7 @@ jobs:
           cp -R random-content/. site/random-content/
           cp -R filmnet/. site/filmnet/
           cp -R family-household-store/. site/family-household-store/
+          
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
