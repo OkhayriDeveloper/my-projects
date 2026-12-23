@@ -62,8 +62,8 @@ export async function getProjects(_req: Request, res: Response) {
       success: true,
       data: projects,
     });
-  } catch {
-    console.error("Failed to retrieve published projects.");
+    } catch (error) {
+    console.dir(error, { depth: null });
 
     res.status(500).json({
       success: false,
@@ -73,21 +73,28 @@ export async function getProjects(_req: Request, res: Response) {
 }
 
 // دریافت یک پروژه منتشرشده
+// دریافت یک پروژه منتشرشده با شناسه یا اسلاگ
 export async function getProjectById(req: Request, res: Response) {
   try {
-    const id = Number(req.params.id);
+    const identifier = Array.isArray(req.params.id)
+  ? req.params.id[0]
+  : req.params.id;
 
-    if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({
-        success: false,
-        message: "شناسه پروژه معتبر نیست",
-      });
-      return;
-    }
+if (typeof identifier !== "string" || !identifier.trim()) {
+  res.status(400).json({
+    success: false,
+    message: "شناسه یا اسلاگ پروژه معتبر نیست",
+  });
+  return;
+}
+
+    const isNumericId = /^\d+$/.test(identifier);
 
     const project = await prisma.project.findFirst({
       where: {
-        id,
+        ...(isNumericId
+          ? { id: Number(identifier) }
+          : { slug: identifier }),
         isPublished: true,
       },
     });

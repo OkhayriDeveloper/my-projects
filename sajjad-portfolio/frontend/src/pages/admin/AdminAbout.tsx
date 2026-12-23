@@ -117,65 +117,82 @@ function AdminAbout() {
   const [itemError, setItemError] = useState("");
   const [itemSuccess, setItemSuccess] = useState("");
 
-  async function loadItems() {
+ async function loadItems() {
+  try {
     const data = await getAboutItems();
     setItems(data);
-  }
+  } catch (err) {
+    console.error("LOAD ABOUT ITEMS ERROR:", err);
+    setItemError(
+      isFa
+        ? "دریافت آیتم‌ها با خطا مواجه شد."
+        : "Failed to load items."
+    );
+}}useEffect(() => {
+  let isMounted = true;
 
-  useEffect(() => {
-    async function loadAbout() {
-      try {
-        setLoading(true);
-        setError("");
+  async function loadAbout() {
+    try {
+      const [profileData, itemsData] = await Promise.all([
+        getProfile(),
+        getAboutItems(),
+      ]);
 
-        const [profileData, itemsData] = await Promise.all([
-          getProfile(),
-          getAboutItems(),
-        ]);
+      if (!isMounted) return;
 
-        setProfile(profileData);
-        setItems(itemsData);
+      setProfile(profileData);
+      setItems(itemsData);
 
-        if (profileData) {
-          setFormData({
-            titleFa: profileData.titleFa,
-            titleEn: profileData.titleEn,
-            bioFa: profileData.bioFa,
-            bioEn: profileData.bioEn,
-            aboutLabelFa: profileData.aboutLabelFa,
-            aboutLabelEn: profileData.aboutLabelEn,
-            aboutItem1Fa: profileData.aboutItem1Fa,
-            aboutItem1En: profileData.aboutItem1En,
-            aboutItem2Fa: profileData.aboutItem2Fa,
-            aboutItem2En: profileData.aboutItem2En,
-            aboutItem3Fa: profileData.aboutItem3Fa,
-            aboutItem3En: profileData.aboutItem3En,
-            aboutTaglineFa: profileData.aboutTaglineFa,
-            aboutTaglineEn: profileData.aboutTaglineEn,
-            aboutButtonFa: profileData.aboutButtonFa,
-            aboutButtonEn: profileData.aboutButtonEn,
-            moreAboutTitleFa: profileData.moreAboutTitleFa,
-            moreAboutTitleEn: profileData.moreAboutTitleEn,
-            moreAboutIntroFa: profileData.moreAboutIntroFa,
-            moreAboutIntroEn: profileData.moreAboutIntroEn,
-            moreAboutContentFa: profileData.moreAboutContentFa,
-            moreAboutContentEn: profileData.moreAboutContentEn,
-          });
-        }
-      } catch (err) {
-        console.error("LOAD ABOUT ERROR:", err);
+      if (profileData) {
+        setFormData({
+          titleFa: profileData.titleFa,
+          titleEn: profileData.titleEn,
+          bioFa: profileData.bioFa,
+          bioEn: profileData.bioEn,
+          aboutLabelFa: profileData.aboutLabelFa,
+          aboutLabelEn: profileData.aboutLabelEn,
+          aboutItem1Fa: profileData.aboutItem1Fa,
+          aboutItem1En: profileData.aboutItem1En,
+          aboutItem2Fa: profileData.aboutItem2Fa,
+          aboutItem2En: profileData.aboutItem2En,
+          aboutItem3Fa: profileData.aboutItem3Fa,
+          aboutItem3En: profileData.aboutItem3En,
+          aboutTaglineFa: profileData.aboutTaglineFa,
+          aboutTaglineEn: profileData.aboutTaglineEn,
+          aboutButtonFa: profileData.aboutButtonFa,
+          aboutButtonEn: profileData.aboutButtonEn,
+          moreAboutTitleFa: profileData.moreAboutTitleFa,
+          moreAboutTitleEn: profileData.moreAboutTitleEn,
+          moreAboutIntroFa: profileData.moreAboutIntroFa,
+          moreAboutIntroEn: profileData.moreAboutIntroEn,
+          moreAboutContentFa: profileData.moreAboutContentFa,
+          moreAboutContentEn: profileData.moreAboutContentEn,
+        });
+      }
+    } catch (err) {
+      console.error("LOAD ABOUT ERROR:", err);
+
+      if (isMounted) {
         setError(
           isFa
             ? "دریافت اطلاعات با خطا مواجه شد."
             : "Failed to load information."
         );
-      } finally {
+      }
+    } finally {
+      if (isMounted) {
         setLoading(false);
       }
     }
+  }
 
-    void loadAbout();
-  }, [isFa]);
+  void loadAbout();
+
+  return () => {
+    isMounted = false;
+  };
+}, [isFa]);
+
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -325,16 +342,6 @@ if (
   );
   return;
 }
-
-    if (!itemForm.titleFa.trim() || !itemForm.titleEn.trim()) {
-      setItemError(
-        isFa
-          ? "عنوان فارسی و انگلیسی الزامی هستند."
-          : "Both Persian and English titles are required."
-      );
-      return;
-    }
-
     setItemSaving(true);
     setItemError("");
     setItemSuccess("");

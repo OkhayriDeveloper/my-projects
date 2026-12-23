@@ -82,7 +82,7 @@ export async function authenticateAdmin(
     req.adminId = admin.id;
     next();
   } catch (error) {
-    console.error("Admin authentication database check failed.");
+       console.dir(error, { depth: null });
     res.status(500).json({
       success: false,
       message: "خطای داخلی سرور",

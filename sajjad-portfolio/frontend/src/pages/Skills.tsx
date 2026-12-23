@@ -65,7 +65,9 @@ function Skills() {
         const data = await getSkills();
 
         if (isMounted) {
-          setSkills(data);
+          setSkills(
+  [...data].sort((a, b) => a.sortOrder - b.sortOrder)
+);
         }
       } catch {
         if (isMounted) {

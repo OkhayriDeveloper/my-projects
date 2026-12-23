@@ -30,7 +30,17 @@ export async function getProjects(): Promise<Project[]> {
   const response = await api.get<ProjectsResponse>("/projects");
   return response.data.data;
 }
+// دریافت یک پروژه با استفاده از اسلاگ
+export async function getProjectBySlug(
+  slug: string
+): Promise<Project> {
+  const response = await api.get<{
+    success: boolean;
+    data: Project;
+  }>(`/projects/${encodeURIComponent(slug)}`);
 
+  return response.data.data;
+}
 // دریافت تمام پروژه‌ها مخصوص مدیر
 // دریافت تمام پروژه‌ها مخصوص مدیر
 export async function getAllAdminProjects(): Promise<Project[]> {

@@ -41,3 +41,9 @@ frontend/src.zip
 
 # macOS metadata
 **/__MACOSX/
+# Temporary database migration files
+backend/migrate-sqlite-to-postgres.cjs
+backend/prisma/schema-check.sql
+backend/prisma/schema-introspected-backup.prisma
+backend/prisma/schema-original-from-git.prisma
+backend/migrate-sqlite-to-postgres.js

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { usePortfolio } from "../context/usePortfolio";
-import { getProjects } from "../services/project.service";
+import { getProjectBySlug } from "../services/project.service";
 import type { Project } from "../types/project";
 import { getProjectImage } from "../utils/getProjectImage";
 
@@ -32,15 +32,15 @@ function ProjectDetails() {
         setLoading(true);
         setError("");
 
-        const projects = await getProjects();
+       if (!slug) {
+  throw new Error("Project slug is missing");
+}
 
-        const selectedProject = projects.find(
-          (item) => item.slug === slug
-        );
+const selectedProject = await getProjectBySlug(slug);
 
-        if (isMounted) {
-          setProject(selectedProject || null);
-        }
+if (isMounted) {
+  setProject(selectedProject);
+}
       } catch {
         if (isMounted) {
           setError(

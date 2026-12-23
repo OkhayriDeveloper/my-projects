@@ -13,28 +13,33 @@ function Home() {
   const { isFa } = usePortfolio();
 
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let isMounted = true;
+    useEffect(() => {
+  let isMounted = true;
 
-    async function loadProfile() {
-      try {
-        const data = await getProfile();
+  async function loadProfile() {
+    try {
+      const data = await getProfile();
 
-        if (isMounted) {
-          setProfile(data);
-        }
-      } catch (error) {
-        console.error("Failed to load profile:", error);
+      if (isMounted) {
+        setProfile(data);
+      }
+    } catch (error) {
+      console.error("Failed to load profile:", error);
+    } finally {
+      if (isMounted) {
+        setLoading(false);
       }
     }
+  }
 
-    loadProfile();
+  loadProfile();
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
   const name = profile
     ? isFa
@@ -61,9 +66,15 @@ function Home() {
   const nameParts = name.trim().split(/\s+/);
   const firstName = nameParts[0] || "Sajjad";
   const lastName = nameParts.slice(1).join(" ");
-
+if (loading) {
   return (
-    <section className="hero" id="home">
+    <section className="hero" id="home" aria-busy="true">
+      <div className="hero-container">
+        <p>{isFa ? "در حال دریافت اطلاعات..." : "Loading profile..."}</p>
+      </div>
+    </section>
+  );}
+  return(<section className="hero" id="home" aria-busy={loading}>
       <div className="hero-container">
         <div className="hero-content">
           <div className="availability">
@@ -118,7 +129,11 @@ function Home() {
       rel="noreferrer"
       aria-label="GitHub"
     >
-      <img src={`${import.meta.env.BASE_URL}github.svg`} className="social-icon-image" />
+      <img
+        src={`${import.meta.env.BASE_URL}github.svg`}
+        className="social-icon-image"
+        alt="GitHub"
+      />
     </a>
   )}
 
@@ -129,7 +144,11 @@ function Home() {
       rel="noreferrer"
       aria-label="LinkedIn"
     >
-      <img src={`${import.meta.env.BASE_URL}linkedin.svg`} className="social-icon-image" />
+      <img
+        src={`${import.meta.env.BASE_URL}linkedin.svg`}
+        className="social-icon-image"
+        alt="LinkedIn"
+      />
     </a>
   )}
 
@@ -140,7 +159,11 @@ function Home() {
       rel="noreferrer"
       aria-label="Instagram"
     >
-      <img src={`${import.meta.env.BASE_URL}instagram.svg`} className="social-icon-image" />
+      <img
+        src={`${import.meta.env.BASE_URL}instagram.svg`}
+        className="social-icon-image"
+        alt="Instagram"
+      />
     </a>
   )}
 </div>

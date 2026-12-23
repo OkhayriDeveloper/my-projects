@@ -19,7 +19,7 @@ import {
   updateProfile,
 } from "../../services/profile.service";
 
-import type { Profile } from "../../types/profile";
+
 import type { UpdateProfilePayload } from "../../services/profile.service";
 
 const emptyProfile: UpdateProfilePayload = {
@@ -43,9 +43,6 @@ function AdminProfile() {
 
   const [formData, setFormData] =
     useState<UpdateProfilePayload>(emptyProfile);
-
-  const [, setProfile] = useState<Profile | null>(null);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -53,62 +50,67 @@ function AdminProfile() {
   const [success, setSuccess] = useState("");
 
   // دریافت اطلاعات پروفایل
-  useEffect(() => {
-    async function loadProfile() {
-      try {
-        setLoading(true);
-        setError("");
 
-        const data: Profile | null = await getProfile();
+useEffect(() => {
+  let isMounted = true;
+  async function loadProfile() {
+    try {
+      const data = await getProfile();
+      if (!isMounted) return;
+      setError("");
+      if (data) {
+        setFormData({
+          nameFa: data.nameFa,
+          nameEn: data.nameEn,
+          titleFa: data.titleFa,
+          titleEn: data.titleEn,
+          bioFa: data.bioFa,
+          bioEn: data.bioEn,
+          email: data.email ?? "",
+          phone: data.phone ?? "",
+          location: data.location ?? "",
+          github: data.github ?? "",
+          linkedin: data.linkedin ?? "",
+          instagram: data.instagram ?? "",
+        });
+      }
+    } catch (err: unknown) {
+      if (!isMounted) return;
 
-        if (data) {
-          setProfile(data);
+      const status =
+        typeof err === "object" &&
+        err !== null &&
+        "response" in err
+          ? (
+              err as {
+                response?: { status?: number };
+              }
+            ).response?.status
+          : undefined;
 
-          setFormData({
-            nameFa: data.nameFa,
-            nameEn: data.nameEn,
-            titleFa: data.titleFa,
-            titleEn: data.titleEn,
-            bioFa: data.bioFa,
-            bioEn: data.bioEn,
-            email: data.email ?? "",
-            phone: data.phone ?? "",
-            location: data.location ?? "",
-            github: data.github ?? "",
-            linkedin: data.linkedin ?? "",
-            instagram: data.instagram ?? "",
-          });
-        }
-      } catch (err: unknown) {
-        const status =
-          typeof err === "object" &&
-          err !== null &&
-          "response" in err
-            ? (
-                err as {
-                  response?: { status?: number };
-                }
-              ).response?.status
-            : undefined;
-
-        if (status === 404) {
-          setFormData(emptyProfile);
-        } else {
-          
-
-          setError(
-            isFa
-              ? "دریافت اطلاعات پروفایل با خطا مواجه شد."
-              : "Failed to load profile information."
-          );
-        }
-      } finally {
+      if (status === 404) {
+        setFormData(emptyProfile);
+      } else {
+        setError(
+          isFa
+            ? "دریافت اطلاعات پروفایل با خطا مواجه شد."
+            : "Failed to load profile information."
+        );
+      }
+    } finally {
+      if (isMounted) {
         setLoading(false);
       }
     }
+  }
 
-    void loadProfile();
-  }, [isFa]);
+  void loadProfile();
+
+  return () => {
+    isMounted = false;
+  };
+}, [isFa]);
+
 
   // تغییر مقادیر فرم
   function handleChange(
@@ -129,25 +131,24 @@ function AdminProfile() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const textFields = [
-  formData.nameFa,
-  formData.nameEn,
-  formData.titleFa,
-  formData.titleEn,
-  formData.bioFa,
-  formData.bioEn,
-  formData.location ?? "",
-  formData.phone ?? "",
-];
-
-if (
-  textFields.some(
-    (value) => typeof value !== "string" || value.length > 10000
-  ) ||
-  !formData.nameFa.trim() ||
-  !formData.nameEn.trim() ||
-  !formData.titleFa.trim() ||
-  !formData.titleEn.trim()
-) {
+      formData.nameFa,
+      formData.nameEn,
+      formData.titleFa,
+      formData.titleEn,
+      formData.bioFa,
+      formData.bioEn,
+      formData.location ?? "",
+      formData.phone ?? "",
+    ];
+    if (
+      textFields.some(
+        (value) => typeof value !== "string" || value.length > 10000
+      ) ||
+      !formData.nameFa.trim() ||
+      !formData.nameEn.trim() ||
+      !formData.titleFa.trim() ||
+      !formData.titleEn.trim()
+    ) {
   setError(
     isFa
       ? "اطلاعات پروفایل نامعتبر است یا طول یکی از فیلدها بیش از حد مجاز است."
@@ -155,64 +156,55 @@ if (
   );
   return;
 }
-const socialUrls = [
-  formData.github,
-  formData.linkedin,
-  formData.instagram,
-].filter((url) => url?.trim());
+    const socialUrls = [
+      formData.github,
+      formData.linkedin,
+      formData.instagram,
+    ].filter((url) => url?.trim());
 
-const invalidSocialUrl = socialUrls.some((value) => {
-  try {
-    const url = new URL(value!);
+    const invalidSocialUrl = socialUrls.some((value) => {
+      try {
+        const url = new URL(value!);
 
-    return (
-      url.protocol !== "https:" ||
-      !url.hostname ||
-      Boolean(url.username) ||
-      Boolean(url.password)
-    );
-  } catch {
-    return true;
-  }
-});
+        return (
+          url.protocol !== "https:" ||
+          !url.hostname ||
+          Boolean(url.username) ||
+          Boolean(url.password)
+        );
+      } catch {
+        return true;
+      }
+    });
 
-if (invalidSocialUrl) {
-  setError(
-    isFa
-      ? "لینک شبکه‌های اجتماعی باید معتبر و با HTTPS باشد."
-      : "Social media links must be valid HTTPS URLs."
-  );
-  return;
-}
-const email = formData.email?.trim() ?? "";
+    if (invalidSocialUrl) {
+      setError(
+        isFa
+          ? "لینک شبکه‌های اجتماعی باید معتبر و با HTTPS باشد."
+          : "Social media links must be valid HTTPS URLs."
+      );
+      return;
+    }
+    const email = formData.email?.trim() ?? "";
 
-if (
-  email &&
-  (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  )
-) {
-  setError(
-    isFa
-      ? "آدرس ایمیل معتبر نیست."
-      : "Email address is invalid."
-  );
-  return;
-}
+    if (
+      email &&
+      (email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    ) {
+      setError(
+        isFa
+          ? "آدرس ایمیل معتبر نیست."
+          : "Email address is invalid."
+      );
+      return;
+    }
     setSaving(true);
     setError("");
     setSuccess("");
 
     try {
-      const updatedProfile = await updateProfile(formData);
-
-      setProfile((previous) =>
-        previous
-          ? { ...previous, ...updatedProfile }
-          : updatedProfile
-      );
-
+      await updateProfile(formData);
       setSuccess(
         isFa
           ? "اطلاعات پروفایل با موفقیت ذخیره شد."

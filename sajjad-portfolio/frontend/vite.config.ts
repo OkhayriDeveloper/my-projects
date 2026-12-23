@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  base: "/my-projects/sajjad-portfolio/",
+ base: "/",
   plugins: [
     react(),
     tailwindcss(),

@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   Code2,
   ArrowUpLeft,
@@ -19,6 +18,7 @@ function About() {
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aboutItems, setAboutItems] = useState<AboutItem[]>([]);
+  const [showMore, setShowMore] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -96,7 +96,23 @@ function About() {
     : isFa
       ? "بیشتر بخوانید"
       : "Read More";
+const moreAboutTitle = isFa
+  ? profile?.moreAboutTitleFa
+  : profile?.moreAboutTitleEn;
 
+const moreAboutIntro = isFa
+  ? profile?.moreAboutIntroFa
+  : profile?.moreAboutIntroEn;
+
+const moreAboutContent = isFa
+  ? profile?.moreAboutContentFa
+  : profile?.moreAboutContentEn;
+
+const hasMoreAboutContent = Boolean(
+  moreAboutTitle?.trim() ||
+  moreAboutIntro?.trim() ||
+  moreAboutContent?.trim()
+);
   return (
     <section className="about-section" id="about">
       <div className="about-grid">
@@ -144,15 +160,50 @@ function About() {
             ))}
           </div>
 
-          <Link to="/about-details" className="text-link">
-            {aboutButton}
-                    
-            {isFa ? (
-              <ArrowUpLeft size={18} />
-            ) : (
-              <ArrowUpRight size={18} />
-            )}
-          </Link>
+          <button
+  type="button"
+  className="text-link"
+  onClick={() => setShowMore((previous) => !previous)}
+  aria-expanded={showMore}
+>
+  {showMore
+    ? isFa
+      ? "بستن توضیحات"
+      : "Show Less"
+    : aboutButton}
+
+  {isFa ? (
+    <ArrowUpLeft size={18} />
+  ) : (
+    <ArrowUpRight size={18} />
+  )}
+</button>
+
+{showMore && hasMoreAboutContent && (
+  <div className="about-more-section">
+    <header className="about-more-header">
+      <h3>
+        {isFa
+          ? profile?.moreAboutTitleFa || "درباره من"
+          : profile?.moreAboutTitleEn || "About Me"}
+      </h3>
+
+      <p>
+        {isFa
+          ? profile?.moreAboutIntroFa
+          : profile?.moreAboutIntroEn}
+      </p>
+    </header>
+
+    <div className="about-more-content">
+      <p>
+        {isFa
+          ? profile?.moreAboutContentFa
+          : profile?.moreAboutContentEn}
+      </p>
+    </div>
+  </div>
+)}
         </div>
       </div>
     </section>

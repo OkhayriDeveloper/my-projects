@@ -30,23 +30,23 @@ function AdminMessages() {
   const [selectedMessage, setSelectedMessage] =
     useState<ContactMessage | null>(null);
 
-  async function loadMessages() {
-    try {
-      setLoading(true);
-      setError("");
+  // دریافت پیام‌ها
+async function loadMessages() {
+  try {
+    const data = await getContactMessages();
 
-      const data = await getContactMessages();
-      setMessages(data);
-    } catch {
-      setError(
-        isFa
-          ? "دریافت پیام‌ها با خطا مواجه شد."
-          : "Failed to load messages."
-      );
-    } finally {
-      setLoading(false);
-    }
+    setMessages(data);
+    setError("");
+  } catch {
+    setError(
+      isFa
+        ? "دریافت پیام‌ها با خطا مواجه شد."
+        : "Failed to load messages."
+    );
+  } finally {
+    setLoading(false);
   }
+}
 
   useEffect(() => {
     let cancelled = false;

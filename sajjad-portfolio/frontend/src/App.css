@@ -686,6 +686,9 @@
   border-radius: 3px;
   padding: 12px 20px;
   transition: 0.3s ease;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .text-link:hover {
@@ -694,7 +697,52 @@
   border-color: var(--gold);
   transform: translateY(-3px);
 }
+/* ABOUT MORE SECTION */
 
+.about-more-section {
+  margin-top: 35px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid rgba(214, 173, 96, 0.2);
+  border-radius: 5px;
+  animation: aboutMoreFade 0.4s ease;
+}
+
+.about-more-header {
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(214, 173, 96, 0.2);
+}
+
+.about-more-header h3 {
+  margin: 0 0 15px;
+  color: var(--gold);
+  font-size: 22px;
+  line-height: 1.8;
+}
+
+.about-more-header p,
+.about-more-content p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 2.2;
+  white-space: pre-line;
+}
+
+.about-more-content {
+  padding-top: 20px;
+}
+
+@keyframes aboutMoreFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 /* =========================================
    SKILLS SECTION
@@ -3310,4 +3358,21 @@
   display: inline-block;
   margin-inline-start: 10px;
   vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  .about-more-section {
+    padding: 20px;
+    margin-top: 25px;
+  }
+
+  .about-more-header h3 {
+    font-size: 19px;
+  }
+
+  .about-more-header p,
+  .about-more-content p {
+    font-size: 13px;
+    line-height: 2;
+  }
 }

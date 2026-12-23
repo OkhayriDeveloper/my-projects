@@ -48,24 +48,23 @@ function AdminArticles() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<ArticlePayload>({ ...emptyForm });
 
-  async function loadArticles() {
-    try {
-      setLoading(true);
-      setError("");
+ // دریافت مقالات
+async function loadArticles() {
+  try {
+    const data = await getAllAdminArticles();
 
-      const data = await getAllAdminArticles();
-     setArticles(data);
-    } catch {
-      setError(
-        isFa
-          ? "دریافت مقالات با خطا مواجه شد."
-          : "Failed to load articles."
-      );
-    } finally {
-      setLoading(false);
-    }
+    setArticles(data);
+    setError("");
+  } catch {
+    setError(
+      isFa
+        ? "دریافت مقالات با خطا مواجه شد."
+        : "Failed to load articles."
+    );
+  } finally {
+    setLoading(false);
   }
-
+}
   useEffect(() => {
     let cancelled = false;
 

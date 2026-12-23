@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Wrench,
@@ -46,14 +46,20 @@ function AdminSkills() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<SkillPayload>({ ...emptyForm });
 
-  async function loadSkills() {
+  // دریافت و مرتب‌سازی مهارت‌ها
+  const loadSkills = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
-
       const data = await getSkills();
-      setSkills(data);
-    } catch {
+
+      const sortedSkills = [...data].sort(
+        (a, b) => a.sortOrder - b.sortOrder
+      );
+
+      setSkills(sortedSkills);
+      setError("");
+    } catch (err) {
+      console.error("LOAD SKILLS ERROR:", err);
+
       setError(
         isFa
           ? "دریافت مهارت‌ها با خطا مواجه شد."
@@ -62,47 +68,56 @@ function AdminSkills() {
     } finally {
       setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchSkills() {
-      try {
-        const data = await getSkills();
-
-        if (!cancelled) {
-          setSkills(data);
-          setError("");
-        }
-      } catch {
-        if (!cancelled) {
-          setError(
-            isFa
-              ? "دریافت مهارت‌ها با خطا مواجه شد."
-              : "Failed to load skills."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void fetchSkills();
-
-    return () => {
-      cancelled = true;
-    };
   }, [isFa]);
 
+  // دریافت اولیه مهارت‌ها
+  useEffect(() => {
+  let isMounted = true;
+
+  async function fetchSkills() {
+    try {
+      const data = await getSkills();
+
+      if (!isMounted) return;
+
+      const sortedSkills = [...data].sort(
+        (a, b) => a.sortOrder - b.sortOrder
+      );
+
+      setSkills(sortedSkills);
+      setError("");
+    } catch (err) {
+      if (!isMounted) return;
+
+      console.error("LOAD SKILLS ERROR:", err);
+
+      setError(
+        isFa
+          ? "دریافت مهارت‌ها با خطا مواجه شد."
+          : "Failed to load skills."
+      );
+    } finally {
+      if (isMounted) {
+        setLoading(false);
+      }
+    }
+  }
+
+  void fetchSkills();
+
+  return () => {
+    isMounted = false;
+  };
+}, [isFa]);
+  // باز کردن فرم افزودن
   function openAddForm() {
     setEditingId(null);
     setForm({ ...emptyForm });
+    setError("");
     setFormOpen(true);
   }
 
+  // باز کردن فرم ویرایش
   function openEditForm(skill: Skill) {
     setEditingId(skill.id);
 
@@ -116,15 +131,18 @@ function AdminSkills() {
       sortOrder: skill.sortOrder,
     });
 
+    setError("");
     setFormOpen(true);
   }
 
+  // بستن فرم
   function closeForm() {
     setFormOpen(false);
     setEditingId(null);
     setForm({ ...emptyForm });
   }
 
+  // مدیریت تغییر فیلدها
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
@@ -139,10 +157,13 @@ function AdminSkills() {
     }));
   }
 
+  // اعتبارسنجی و ثبت مهارت
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-        if (
+    if (saving) return;
+
+    if (
       !Number.isInteger(form.level) ||
       form.level < 0 ||
       form.level > 100 ||
@@ -156,28 +177,29 @@ function AdminSkills() {
       );
       return;
     }
-    const textValues = [
-  form.name,
-  form.category,
-  form.icon ?? "",
-  form.descriptionFa ?? "",
-  form.descriptionEn ?? "",
-];
 
-if (
-  textValues.some(
-    (value) => typeof value !== "string" || value.length > 10000
-  ) ||
-  !form.name.trim() ||
-  !form.category.trim()
-) {
-  setError(
-    isFa
-      ? "نام، دسته‌بندی یا توضیحات مهارت معتبر نیست."
-      : "Skill name, category, or descriptions are invalid."
-  );
-  return;
-}
+    const textValues = [
+      form.name,
+      form.category,
+      form.icon ?? "",
+      form.descriptionFa ?? "",
+      form.descriptionEn ?? "",
+    ];
+
+    if (
+      textValues.some(
+        (value) => typeof value !== "string" || value.length > 10000
+      ) ||
+      !form.name.trim() ||
+      !form.category.trim()
+    ) {
+      setError(
+        isFa
+          ? "نام، دسته‌بندی یا توضیحات مهارت معتبر نیست."
+          : "Skill name, category, or descriptions are invalid."
+      );
+      return;
+    }
 
     try {
       setSaving(true);
@@ -200,7 +222,9 @@ if (
 
       closeForm();
       await loadSkills();
-    } catch {
+    } catch (err) {
+      console.error("SAVE SKILL ERROR:", err);
+
       setError(
         isFa
           ? "ذخیره مهارت با خطا مواجه شد. اطلاعات را بررسی کنید."
@@ -211,7 +235,10 @@ if (
     }
   }
 
+  // حذف مهارت
   async function handleDelete(id: number) {
+    if (saving) return;
+
     const confirmed = window.confirm(
       isFa
         ? "آیا از حذف این مهارت مطمئن هستید؟"
@@ -221,15 +248,21 @@ if (
     if (!confirmed) return;
 
     try {
+      setSaving(true);
       setError("");
+
       await deleteSkill(id);
       await loadSkills();
-    } catch {
+    } catch (err) {
+      console.error("DELETE SKILL ERROR:", err);
+
       setError(
         isFa
           ? "حذف مهارت با خطا مواجه شد."
           : "Could not delete skill."
       );
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -242,8 +275,8 @@ if (
           <h2>{isFa ? "مدیریت مهارت‌ها" : "Manage Skills"}</h2>
 
           <div className="heading-line" />
-
         </div>
+
         <div className="admin-back-wrapper">
           <button
             type="button"
@@ -265,12 +298,20 @@ if (
             </span>
           </div>
 
-          <button type="button" onClick={() => void loadSkills()}>
+          <button
+            type="button"
+            onClick={() => void loadSkills()}
+            disabled={saving}
+          >
             <RefreshCw size={17} />
             {isFa ? "بروزرسانی" : "Refresh"}
           </button>
 
-          <button type="button" onClick={openAddForm}>
+          <button
+            type="button"
+            onClick={openAddForm}
+            disabled={saving}
+          >
             <Plus size={18} />
             {isFa ? "افزودن مهارت" : "Add Skill"}
           </button>
@@ -299,6 +340,7 @@ if (
                 type="button"
                 onClick={closeForm}
                 aria-label="Close form"
+                disabled={saving}
               >
                 <X size={20} />
               </button>
@@ -337,6 +379,7 @@ if (
                   name="level"
                   min="0"
                   max="100"
+                  step="1"
                   value={form.level}
                   onChange={handleChange}
                   required
@@ -361,6 +404,7 @@ if (
                   type="number"
                   name="sortOrder"
                   min="0"
+                  step="1"
                   value={form.sortOrder}
                   onChange={handleChange}
                 />
@@ -450,6 +494,7 @@ if (
                     type="button"
                     onClick={() => openEditForm(skill)}
                     aria-label="Edit skill"
+                    disabled={saving}
                   >
                     <Pencil size={17} />
                   </button>
@@ -458,6 +503,7 @@ if (
                     type="button"
                     onClick={() => void handleDelete(skill.id)}
                     aria-label="Delete skill"
+                    disabled={saving}
                   >
                     <Trash2 size={17} />
                   </button>
