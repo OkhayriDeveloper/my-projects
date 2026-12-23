@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "prisma generate --config prisma7.config.ts && tsc",
+    "build": "prisma generate --config prisma7.config.ts && tsc && node -e \"require('node:fs').cpSync('generated/prisma','dist/generated/prisma',{recursive:true})\"",
     "start": "node dist/src/server.js"
   },
   "keywords": [],
