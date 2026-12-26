@@ -722,7 +722,7 @@
 
 .about-more-header p,
 .about-more-content p {
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 14px;
   line-height: 2.2;
   white-space: pre-line;
@@ -750,9 +750,8 @@
 
 .skills-about-heading {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
-
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -935,12 +934,18 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  padding-bottom: 7px;
   color: var(--gold);
   font-size: 12px;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(214, 173, 96, 0.35);
+  transition: all 0.3s ease;
 }
 
 .project-link:hover {
   color: var(--gold-light);
+  border-color: var(--gold-light);
+  gap: 14px;
 }
 
 /* =========================================
@@ -1600,22 +1605,7 @@
     gap: 40px;
   }
 
-  .about-visual {
-    min-height: 330px;
-  }
-
-  .about-frame {
-    width: 235px;
-    height: 280px;
-  }
-
-  .about-content {
-    text-align: center;
-  }
-
-  .about-details div {
-    justify-content: center;
-  }
+ 
   
   .about-visual {
     min-height: 360px;
@@ -1631,10 +1621,11 @@
     height: 310px;
   }
 
-  .about-frame {
-    width: 235px;
-    min-height: 280px;
-  }
+ .about-frame {
+  width: 235px;
+  height: 280px;
+  min-height: 280px;
+}
 
   .about-content {
     width: 100%;
@@ -1961,24 +1952,6 @@
   background: var(--gold);
   color: #080808;
   border-color: var(--gold);
-}
-
-.project-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding-bottom: 7px;
-  color: var(--gold);
-  font-size: 12px;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(214, 173, 96, 0.35);
-  transition: all 0.3s ease;
-}
-
-.project-link:hover {
-  color: var(--gold-light);
-  border-color: var(--gold-light);
-  gap: 14px;
 }
 
 .primary-button:focus-visible,
@@ -2593,6 +2566,24 @@
   .portfolio .project-details-actions a {
     width: 100%;
   }
+
+  .portfolio .project-details-section {
+    padding: 22px 16px;
+    margin-top: 35px;
+  }
+
+  .portfolio .project-details-section h2 {
+    font-size: 16px;
+  }
+
+  .portfolio .project-features {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio .project-technologies span {
+    font-size: 12px;
+    padding: 9px 13px;
+  }
 }
 
 /* =========================================
@@ -2669,25 +2660,7 @@
   color: #d6ad60;
 }
 
-@media (max-width: 700px) {
-  .portfolio .project-details-section {
-    padding: 22px 16px;
-    margin-top: 35px;
-  }
 
-  .portfolio .project-details-section h2 {
-    font-size: 16px;
-  }
-
-  .portfolio .project-features {
-    grid-template-columns: 1fr;
-  }
-
-  .portfolio .project-technologies span {
-    font-size: 12px;
-    padding: 9px 13px;
-  }
-}
 
 /* =========================================
    ADMIN PROFILE MANAGEMENT
@@ -2889,7 +2862,7 @@
 }
 
 .about-details-back:hover {
-  color: var(--light-gold);
+  color: var(--gold-light);
 }
 
 .about-details-header {
@@ -2913,7 +2886,7 @@
 
 .about-details-header > p {
   max-width: 800px;
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 17px;
   line-height: 2.2;
   white-space: pre-line;
@@ -2924,7 +2897,7 @@
 }
 
 .about-details-content p {
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 16px;
   line-height: 2.5;
   white-space: pre-line;
@@ -2996,7 +2969,7 @@
   color: #080808;
   border-color: var(--gold);
 }
-/* About Admin - Mobile Fix */
+/* About Admin and Items - Mobile Fix */
 @media (max-width: 480px) {
   .about-admin-tabs {
     width: 100%;
@@ -3021,9 +2994,7 @@
   .admin-profile-group {
     padding: 14px;
   }
-}
-/* About Items - Mobile Button Fix */
-@media (max-width: 480px) {
+
   .about-item-row {
     width: 100%;
     box-sizing: border-box;
@@ -3341,14 +3312,9 @@
     letter-spacing: 0;
   }
 }
-/* Hide Home Hero Visual on Mobile */
+/* Hide Home and About Visuals on Mobile */
 @media (max-width: 600px) {
-  .hero-visual {
-    display: none;
-  }
-}
-/* Hide About Visual on Mobile */
-@media (max-width: 600px) {
+  .hero-visual,
   .about-visual {
     display: none;
   }
